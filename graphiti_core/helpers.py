@@ -100,17 +100,11 @@ def lucene_sanitize(query: str) -> str:
             ':': r'\:',
             '\\': r'\\',
             '/': r'\/',
-            'O': r'\O',
-            'R': r'\R',
-            'N': r'\N',
-            'T': r'\T',
-            'A': r'\A',
-            'D': r'\D',
         }
     )
 
     sanitized = query.translate(escape_map)
-    return sanitized
+    return re.sub(r'\b(AND|OR|NOT)\b', r'\\\1', sanitized)
 
 
 def normalize_l2(embedding: list[float]) -> NDArray:

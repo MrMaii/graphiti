@@ -186,7 +186,7 @@ def test_lucene_sanitize():
     queries = [
         (
             'This has every escape character + - && || ! ( ) { } [ ] ^ " ~ * ? : \\ /',
-            '\\This has every escape character \\+ \\- \\&\\& \\|\\| \\! \\( \\) \\{ \\} \\[ \\] \\^ \\" \\~ \\* \\? \\: \\\\ \\/',
+            'This has every escape character \\+ \\- \\&\\& \\|\\| \\! \\( \\) \\{ \\} \\[ \\] \\^ \\" \\~ \\* \\? \\: \\\\ \\/',
         ),
         ('this has no escape characters', 'this has no escape characters'),
     ]
@@ -194,6 +194,12 @@ def test_lucene_sanitize():
     for query, assert_result in queries:
         result = lucene_sanitize(query)
         assert assert_result == result
+
+
+def test_lucene_sanitize_escapes_boolean_operators_only_as_words():
+    query = 'NORD EBITDA OR team AND NOT archived'
+
+    assert lucene_sanitize(query) == r'NORD EBITDA \OR team \AND \NOT archived'
 
 
 async def get_node_count(driver: GraphDriver, uuids: list[str]) -> int:
