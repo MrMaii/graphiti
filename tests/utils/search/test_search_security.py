@@ -65,6 +65,20 @@ def test_build_neo4j_fulltext_query_rejects_invalid_group_ids():
         _build_neo4j_fulltext_query('test', ['bad"group'])
 
 
+def test_fulltext_query_groups_are_scoped_before_text_terms():
+    driver = SimpleNamespace(provider=GraphProvider.NEO4J, fulltext_syntax='')
+
+    assert fulltext_query('incident report', ['support', 'engineering'], driver) == (
+        '(group_id:"support" OR group_id:"engineering") AND (incident report)'
+    )
+
+
+def test_neo4j_fulltext_query_groups_are_scoped_before_text_terms():
+    assert _build_neo4j_fulltext_query('incident report', ['support', 'engineering']) == (
+        '(group_id:"support" OR group_id:"engineering") AND (incident report)'
+    )
+
+
 def test_falkordb_fulltext_query_rejects_invalid_group_ids():
     # Import inside the test so collection still works when FalkorDB extras are unavailable.
     from graphiti_core.driver.falkordb_driver import FalkorDriver
