@@ -204,6 +204,14 @@ async def edge_fulltext_search(
     YIELD relationship AS rel, score
     MATCH (n:Entity)-[e:RELATES_TO {uuid: rel.uuid}]->(m:Entity)
     """
+    if driver.provider == GraphProvider.FALKORDB:
+        match_query = """
+        YIELD relationship AS rel, score
+        WITH rel, score
+        ORDER BY score DESC
+        LIMIT $candidate_limit
+        MATCH (n:Entity)-[e:RELATES_TO {uuid: rel.uuid}]->(m:Entity)
+        """
     if driver.provider == GraphProvider.KUZU:
         match_query = """
         YIELD node, score
@@ -275,13 +283,15 @@ async def edge_fulltext_search(
             """
         )
 
-        records, _, _ = await driver.execute_query(
-            query,
-            query=fuzzy_query,
-            limit=limit,
-            routing_='r',
+        query_params = {
+            'query': fuzzy_query,
+            'limit': limit,
+            'routing_': 'r',
             **filter_params,
-        )
+        }
+        if driver.provider == GraphProvider.FALKORDB:
+            query_params['candidate_limit'] = limit * 4
+        records, _, _ = await driver.execute_query(query, **query_params)
 
     edges = [get_entity_edge_from_record(record, driver.provider) for record in records]
 

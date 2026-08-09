@@ -244,6 +244,9 @@ class FalkorSearchOperations(SearchOperations):
             )
             + """
             YIELD relationship AS rel, score
+            WITH rel, score
+            ORDER BY score DESC
+            LIMIT $candidate_limit
             MATCH (n:Entity)-[e:RELATES_TO {uuid: rel.uuid}]->(m:Entity)
             """
             + filter_query
@@ -262,6 +265,7 @@ class FalkorSearchOperations(SearchOperations):
             cypher,
             query=fuzzy_query,
             limit=limit,
+            candidate_limit=limit * 4,
             **filter_params,
         )
 
