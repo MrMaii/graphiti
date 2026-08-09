@@ -151,6 +151,8 @@ class NeptuneDriver(GraphDriver):
         if not host:
             raise ValueError('You must provide an endpoint to create a NeptuneDriver')
 
+        self._database = self.default_group_id
+
         if host.startswith('neptune-db://'):
             # This is a Neptune Database Cluster
             endpoint = host.replace('neptune-db://', '')
