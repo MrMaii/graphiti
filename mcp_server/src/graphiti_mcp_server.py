@@ -172,6 +172,14 @@ When searching, use specific queries and consider filtering by group_id, type, o
 server requires a configured database and valid API keys for language-model operations.
 """
 
+
+def _configure_config_path(config_arg: Path | None, default_config: Path) -> None:
+    """Set the YAML config path without overwriting an explicit environment value."""
+    if config_arg is not None:
+        os.environ['CONFIG_PATH'] = str(config_arg)
+    elif not os.environ.get('CONFIG_PATH'):
+        os.environ['CONFIG_PATH'] = str(default_config)
+
 # MCP server instance
 mcp = FastMCP(
     'Graphiti Agent Memory',
@@ -1108,7 +1116,7 @@ async def initialize_server() -> ServerConfig:
     parser.add_argument(
         '--config',
         type=Path,
-        default=default_config,
+        default=None,
         help='Path to YAML configuration file (default: config/config.yaml)',
     )
 
@@ -1172,9 +1180,9 @@ async def initialize_server() -> ServerConfig:
 
     args = parser.parse_args()
 
-    # Set config path in environment for the settings to pick up
-    if args.config:
-        os.environ['CONFIG_PATH'] = str(args.config)
+    # Set config path in environment for the settings to pick up. An explicit
+    # CLI path wins; otherwise preserve CONFIG_PATH from the deployment environment.
+    _configure_config_path(args.config, default_config)
 
     # Load configuration with environment variables and YAML
     config = GraphitiConfig()
