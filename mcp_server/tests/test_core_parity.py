@@ -10,7 +10,8 @@ import inspect
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from unittest.mock import AsyncMock
+from types import SimpleNamespace
+from unittest.mock import ANY, AsyncMock
 
 import pytest
 from graphiti_core import Graphiti
@@ -275,6 +276,34 @@ class TestCoreSignatureCompatibility:
         )
         assert edge.source_node_uuid == 's'
         assert edge.target_node_uuid == 't'
+
+
+@pytest.mark.asyncio
+async def test_get_episodes_uses_recency_retrieval(monkeypatch):
+    """The MCP browsing tool must not reuse the UUID-keyset pagination query."""
+    import graphiti_mcp_server
+
+    episode = SimpleNamespace(
+        uuid='episode-1',
+        name='recent',
+        content='content',
+        created_at=datetime(2026, 8, 8, tzinfo=timezone.utc),
+        source='message',
+        source_description='test',
+        group_id='group-1',
+    )
+    client = SimpleNamespace(retrieve_episodes=AsyncMock(return_value=[episode]))
+    service = SimpleNamespace(get_client=AsyncMock(return_value=client))
+    monkeypatch.setattr(graphiti_mcp_server, 'graphiti_service', service)
+
+    result = await graphiti_mcp_server.get_episodes(group_ids=['group-1'], max_episodes=3)
+
+    client.retrieve_episodes.assert_awaited_once_with(
+        reference_time=ANY,
+        last_n=3,
+        group_ids=['group-1'],
+    )
+    assert result.episodes[0]['uuid'] == 'episode-1'
 
 
 class TestEntityTypeRegistration:
