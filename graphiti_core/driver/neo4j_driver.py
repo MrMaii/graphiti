@@ -161,8 +161,9 @@ class Neo4jDriver(GraphDriver):
         # Check if database_ is provided in kwargs.
         # If not populated, set the value to retain backwards compatibility
         params = kwargs.pop('params', None)
+        parameters = kwargs.pop('parameters_', None)
         if params is None:
-            params = {}
+            params = parameters if parameters is not None else {}
         params.setdefault('database_', self._database)
 
         try:
