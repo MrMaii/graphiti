@@ -129,6 +129,17 @@ class AddBulkEpisodeResults(BaseModel):
     community_edges: list[CommunityEdge]
 
 
+def _merge_community_update_results(
+    results: list[tuple[list[CommunityNode], list[CommunityEdge]]],
+) -> tuple[list[CommunityNode], list[CommunityEdge]]:
+    communities: list[CommunityNode] = []
+    community_edges: list[CommunityEdge] = []
+    for node_communities, node_community_edges in results:
+        communities.extend(node_communities)
+        community_edges.extend(node_community_edges)
+    return communities, community_edges
+
+
 class AddTripletResults(BaseModel):
     nodes: list[EntityNode]
     edges: list[EntityEdge]
@@ -1182,12 +1193,15 @@ class Graphiti:
                 communities = []
                 community_edges = []
                 if update_communities:
-                    communities, community_edges = await semaphore_gather(
+                    community_results = await semaphore_gather(
                         *[
                             update_community(self.driver, self.llm_client, self.embedder, node)
                             for node in nodes
                         ],
                         max_coroutines=self.max_coroutines,
+                    )
+                    communities, community_edges = _merge_community_update_results(
+                        community_results
                     )
 
                 end = time()
