@@ -113,6 +113,15 @@ class TestLLMClientReasoningEffort:
         assert isinstance(client, OpenAIClient)
         assert client.reasoning == 'none'
 
+    def test_configured_small_model_is_used(self):
+        config = self._config('gpt-4o')
+        config.small_model = 'gpt-4o-mini'
+
+        client = LLMClientFactory.create(config)
+
+        assert isinstance(client, OpenAIClient)
+        assert client.small_model == 'gpt-4o-mini'
+
     def test_earlier_reasoning_model_uses_minimal(self):
         """Earlier gpt-5 reasoning models keep the historical 'minimal' floor."""
         client = LLMClientFactory.create(self._config('gpt-5'))

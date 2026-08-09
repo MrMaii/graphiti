@@ -148,6 +148,7 @@ class LLMConfig(BaseModel):
 
     provider: str = Field(default='openai', description='LLM provider')
     model: str = Field(default='gpt-5.5', description='Model name')
+    small_model: str | None = Field(default=None, description='Optional model for simpler prompts')
     temperature: float | None = Field(
         default=None, description='Temperature (optional, defaults to None for reasoning models)'
     )
@@ -320,6 +321,8 @@ class GraphitiConfig(BaseSettings):
             self.llm.provider = args.llm_provider
         if hasattr(args, 'model') and args.model:
             self.llm.model = args.model
+        if hasattr(args, 'small_model') and args.small_model:
+            self.llm.small_model = args.small_model
         if hasattr(args, 'temperature') and args.temperature is not None:
             self.llm.temperature = args.temperature
 

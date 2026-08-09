@@ -144,8 +144,7 @@ class LLMClientFactory:
 
                 from graphiti_core.llm_client.config import LLMConfig as CoreLLMConfig
 
-                # Use the same model for both main and small model slots
-                small_model = config.model
+                small_model = config.small_model or config.model
 
                 llm_config = CoreLLMConfig(
                     api_key=api_key,
