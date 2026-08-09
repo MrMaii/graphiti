@@ -128,8 +128,11 @@ def configure_uvicorn_logging():
 
 logger = logging.getLogger(__name__)
 
-# Create global config instance - will be properly initialized later
-config: GraphitiConfig
+# Create the initial config before constructing FastMCP so its host and port
+# settings are applied when the SDK derives transport security defaults.
+default_config_path = Path(__file__).parent.parent / 'config' / 'config.yaml'
+os.environ.setdefault('CONFIG_PATH', str(default_config_path))
+config = GraphitiConfig()
 
 # MCP server instructions
 GRAPHITI_MCP_INSTRUCTIONS = """
@@ -176,6 +179,8 @@ server requires a configured database and valid API keys for language-model oper
 mcp = FastMCP(
     'Graphiti Agent Memory',
     instructions=GRAPHITI_MCP_INSTRUCTIONS,
+    host=config.server.host,
+    port=config.server.port,
 )
 
 # Global services
