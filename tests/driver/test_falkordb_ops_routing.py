@@ -117,3 +117,34 @@ async def test_get_by_group_ids_empty_group_ids_does_not_route():
 
     base.clone.assert_not_called()
     base.execute_query.assert_awaited_once()
+
+
+async def test_retrieve_episodes_projects_reference_time_before_filtering():
+    """FalkorDB must filter the projected temporal comparison, not the raw predicate."""
+    ops = FalkorEpisodeNodeOperations()
+    base, _ = _make_falkor_driver()
+
+    await ops.retrieve_episodes(base, reference_time=MagicMock(), group_ids=['group-a'])
+
+    query = base.execute_query.await_args.args[0]
+    assert 'WITH e, e.valid_at <= $reference_time AS valid_at_ok' in query
+    assert 'WHERE valid_at_ok' in query
+    assert 'WHERE e.valid_at <= $reference_time' not in query
+
+
+async def test_retrieve_saga_episodes_projects_reference_time_before_filtering():
+    """Saga retrieval must use the same stable temporal filter as general retrieval."""
+    ops = FalkorEpisodeNodeOperations()
+    base, _ = _make_falkor_driver()
+
+    await ops.retrieve_episodes(
+        base,
+        reference_time=MagicMock(),
+        group_ids=['group-a'],
+        saga='saga-a',
+    )
+
+    query = base.execute_query.await_args.args[0]
+    assert 'WITH e, e.valid_at <= $reference_time AS valid_at_ok' in query
+    assert 'WHERE valid_at_ok' in query
+    assert 'WHERE e.valid_at <= $reference_time' not in query

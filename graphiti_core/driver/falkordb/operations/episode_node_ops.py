@@ -251,7 +251,8 @@ class FalkorEpisodeNodeOperations(EpisodeNodeOperations):
             query = (
                 """
                 MATCH (s:Saga {name: $saga_name, group_id: $group_id})-[:HAS_EPISODE]->(e:Episodic)
-                WHERE e.valid_at <= $reference_time
+                WITH e, e.valid_at <= $reference_time AS valid_at_ok
+                WHERE valid_at_ok
                 """
                 + source_clause
                 + """
@@ -277,7 +278,8 @@ class FalkorEpisodeNodeOperations(EpisodeNodeOperations):
             query = (
                 """
                 MATCH (e:Episodic)
-                WHERE e.valid_at <= $reference_time
+                WITH e, e.valid_at <= $reference_time AS valid_at_ok
+                WHERE valid_at_ok
                 """
                 + group_clause
                 + source_clause
