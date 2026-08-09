@@ -14,9 +14,16 @@ See the License for the specific language governing permissions and
 limitations under the License.
 """
 
+import pytest
+from pydantic import BaseModel
+
 from graphiti_core.llm_client.client import LLMClient
 from graphiti_core.llm_client.config import LLMConfig
 from graphiti_core.prompts.models import Message
+
+
+class ResponseModel(BaseModel):
+    value: str
 
 
 class MockLLMClient(LLMClient):
@@ -106,3 +113,26 @@ def test_attribute_extraction_preamble_handles_empty_messages():
     messages: list[Message] = []
     client._apply_attribute_extraction_preamble(messages, attribute_extraction=True)
     assert messages == []
+
+
+@pytest.mark.asyncio
+async def test_generate_response_does_not_mutate_messages():
+    client = MockLLMClient(LLMConfig())
+    messages = [
+        Message(role='system', content='You are helpful.'),
+        Message(role='user', content='hi'),
+    ]
+    original = [message.model_copy(deep=True) for message in messages]
+
+    async def fake_generate_response(*_args, **_kwargs):
+        return {'value': 'ok'}
+
+    client._generate_response = fake_generate_response
+
+    await client.generate_response(
+        messages,
+        response_model=ResponseModel,
+        attribute_extraction=True,
+    )
+
+    assert messages == original

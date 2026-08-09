@@ -208,6 +208,10 @@ class LLMClient(ABC):
         if max_tokens is None:
             max_tokens = self.max_tokens
 
+        # Prompt preparation should not change a caller's messages when they are
+        # reused for another request (or as a cache key).
+        messages = [message.model_copy(deep=True) for message in messages]
+
         # The strict attribute-extraction framing belongs on the system message so it
         # reaches every provider regardless of structured-output mechanism.
         self._apply_attribute_extraction_preamble(messages, attribute_extraction)
