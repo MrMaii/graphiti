@@ -92,6 +92,17 @@ class TestFalkorDriver:
         self.mock_client.select_graph.assert_called_once_with('default_db')
         assert result is mock_graph
 
+    @unittest.skipIf(not HAS_FALKORDB, 'FalkorDB is not installed')
+    def test_get_graph_with_empty_name_defaults_to_default_database(self):
+        """Test _get_graph with an empty name defaults to the configured database."""
+        mock_graph = MagicMock()
+        self.mock_client.select_graph.return_value = mock_graph
+
+        result = self.driver._get_graph('')
+
+        self.mock_client.select_graph.assert_called_once_with('default_db')
+        assert result is mock_graph
+
     @pytest.mark.asyncio
     @unittest.skipIf(not HAS_FALKORDB, 'FalkorDB is not installed')
     async def test_execute_query_success(self):

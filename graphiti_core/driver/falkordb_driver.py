@@ -231,7 +231,7 @@ class FalkorDriver(GraphDriver):
 
     def _get_graph(self, graph_name: str | None) -> FalkorGraph:
         # FalkorDB requires a non-None database name for multi-tenant graphs; the default is "default_db"
-        if graph_name is None:
+        if not graph_name:
             graph_name = self._database
         return self.client.select_graph(graph_name)
 
