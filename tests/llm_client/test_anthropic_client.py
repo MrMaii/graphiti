@@ -156,6 +156,26 @@ class TestAnthropicClientGenerateResponse:
         assert result['test_field'] == 'extracted_value'
 
     @pytest.mark.asyncio
+    async def test_generate_response_omits_none_temperature(
+        self, anthropic_client, mock_async_anthropic
+    ):
+        """Anthropic rejects a null temperature, so omit it when unset."""
+        anthropic_client.temperature = None
+        content_item = MagicMock(type='tool_use', input={'test_field': 'value'})
+        mock_response = MagicMock(content=[content_item])
+        mock_async_anthropic.messages.create.return_value = mock_response
+
+        await anthropic_client.generate_response(
+            messages=[
+                Message(role='system', content='System'),
+                Message(role='user', content='User'),
+            ],
+            response_model=ResponseModel,
+        )
+
+        assert 'temperature' not in mock_async_anthropic.messages.create.call_args.kwargs
+
+    @pytest.mark.asyncio
     async def test_rate_limit_error(self, anthropic_client, mock_async_anthropic):
         """Test handling of rate limit errors."""
 

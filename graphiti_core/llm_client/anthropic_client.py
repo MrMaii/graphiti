@@ -285,15 +285,17 @@ class AnthropicClient(LLMClient):
         try:
             # Create the appropriate tool based on whether response_model is provided
             tools, tool_choice = self._create_tool(response_model)
-            result = await self.client.messages.create(
-                system=system_message.content,
-                max_tokens=max_creation_tokens,
-                temperature=self.temperature,
-                messages=user_messages_cast,
-                model=self.model,
-                tools=tools,
-                tool_choice=tool_choice,
-            )
+            request_kwargs = {
+                'system': system_message.content,
+                'max_tokens': max_creation_tokens,
+                'messages': user_messages_cast,
+                'model': self.model,
+                'tools': tools,
+                'tool_choice': tool_choice,
+            }
+            if self.temperature is not None:
+                request_kwargs['temperature'] = self.temperature
+            result = await self.client.messages.create(**request_kwargs)
 
             # Extract token usage from the response
             input_tokens = 0
