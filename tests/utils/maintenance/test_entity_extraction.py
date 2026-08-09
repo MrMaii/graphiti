@@ -21,6 +21,7 @@ import pytest
 from graphiti_core.edges import EntityEdge
 from graphiti_core.graphiti_types import GraphitiClients
 from graphiti_core.nodes import EntityNode, EpisodeType, EpisodicNode
+from graphiti_core.prompts.extract_nodes import extract_message
 from graphiti_core.utils.datetime_utils import utc_now
 from graphiti_core.utils.maintenance.node_operations import (
     _build_entity_types_context,
@@ -229,6 +230,21 @@ class TestExtractNodesSmallInput:
 
 
 class TestExtractNodesPromptSelection:
+    def test_message_prompt_keeps_pronoun_resolved_previous_entities(self):
+        """Message prompts should retain entities needed to resolve current references."""
+        prompts = extract_message(
+            {
+                'entity_types': 'Entity',
+                'previous_episodes': [_make_episode(content='John is a software engineer.')],
+                'episode_content': "He also has a friend named Mike.",
+                'custom_extraction_instructions': '',
+            }
+        )
+
+        user_prompt = prompts[1].content
+        assert 'previously introduced entities needed to resolve a pronoun' in user_prompt
+        assert 'when they are not referenced by the CURRENT MESSAGE' in user_prompt
+
     @pytest.mark.asyncio
     async def test_uses_text_prompt_for_text_episodes(self, monkeypatch):
         """Text episodes should use extract_text prompt."""
